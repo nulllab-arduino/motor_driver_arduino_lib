@@ -1,0 +1,100 @@
+/**
+ * @~Chinese
+ * @file ab_motor.ino
+ * @brief 示例：PWM驱动直流电机正反转
+ * @example ab_motor.ino
+ * PWM驱动直流电机正反转
+ */
+/**
+ * @~English
+ * @file ab_motor.ino
+ * @brief Example: Use PWM to drive the DC motor to rotate forward and backward.
+ * @example ab_motor.ino
+ * Use PWM to drive the DC motor to rotate forward and backward.
+ */
+
+#include "nulllab_motor_driver.h"
+
+#if defined(ARDUINO_ESP32S3_DEV)
+
+constexpr gpio_num_t kMotor0PinPos = GPIO_NUM_42;
+constexpr gpio_num_t kMotor0PinNeg = GPIO_NUM_41;
+
+constexpr gpio_num_t kMotor1PinPos = GPIO_NUM_1;
+constexpr gpio_num_t kMotor1PinNeg = GPIO_NUM_2;
+
+constexpr gpio_num_t kMotor2PinPos = GPIO_NUM_45;
+constexpr gpio_num_t kMotor2PinNeg = GPIO_NUM_48;
+
+constexpr gpio_num_t kMotor3PinPos = GPIO_NUM_18;
+constexpr gpio_num_t kMotor3PinNeg = GPIO_NUM_21;
+
+#elif defined(ARDUINO_ESP32_DEV)
+
+constexpr gpio_num_t kMotor0PinPos = GPIO_NUM_27;
+constexpr gpio_num_t kMotor0PinNeg = GPIO_NUM_13;
+
+constexpr gpio_num_t kMotor1PinPos = GPIO_NUM_4;
+constexpr gpio_num_t kMotor1PinNeg = GPIO_NUM_2;
+
+constexpr gpio_num_t kMotor2PinPos = GPIO_NUM_17;
+constexpr gpio_num_t kMotor2PinNeg = GPIO_NUM_12;
+
+constexpr gpio_num_t kMotor3PinPos = GPIO_NUM_15;
+constexpr gpio_num_t kMotor3PinNeg = GPIO_NUM_14;
+
+#else
+#error "Only ESP32 and ESP32S3 are supported"
+#endif
+
+namespace {
+
+nulllab::Motor g_motor_0(  // M0
+    kMotor0PinPos,         // The pin number of the motor's positive pole.
+    kMotor0PinNeg          // The pin number of the motor's negative pole.
+);
+
+nulllab::Motor g_motor_1(  // M1
+    kMotor1PinPos,         // The pin number of the motor's positive pole.
+    kMotor1PinNeg          // The pin number of the motor's negative pole.
+);
+
+nulllab::Motor g_motor_2(  // M2
+    kMotor2PinPos,         // The pin number of the motor's positive pole.
+    kMotor2PinNeg          // The pin number of the motor's negative pole.
+);
+
+nulllab::Motor g_motor_3(  // M3
+    kMotor3PinPos,         // The pin number of the motor's positive pole.
+    kMotor3PinNeg          // The pin number of the motor's negative pole.
+);
+
+}  // namespace
+
+void setup() {
+  Serial.begin(115200);
+  printf("setting up\n");
+  printf("ESP_ARDUINO_VERSION: %d.%d.%d\n", ESP_ARDUINO_VERSION_MAJOR, ESP_ARDUINO_VERSION_MINOR, ESP_ARDUINO_VERSION_PATCH);
+
+  g_motor_0.Init();
+  g_motor_1.Init();
+  g_motor_2.Init();
+  g_motor_3.Init();
+  printf("setup completed\n");
+}
+
+void loop() {
+  g_motor_0.RunPwmDuty(1023);
+  g_motor_1.RunPwmDuty(1023);
+  g_motor_2.RunPwmDuty(1023);
+  g_motor_3.RunPwmDuty(1023);
+  printf("forward\n");
+  delay(1000);
+
+  g_motor_0.RunPwmDuty(-1023);
+  g_motor_1.RunPwmDuty(-1023);
+  g_motor_2.RunPwmDuty(-1023);
+  g_motor_3.RunPwmDuty(-1023);
+  printf("backward\n");
+  delay(1000);
+}
