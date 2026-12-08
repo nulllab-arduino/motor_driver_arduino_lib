@@ -43,14 +43,7 @@ Multiple motors can be used at the same time, each with its own GPIO pair. The c
 
 ## Installation
 
-Install via the Arduino Library Manager:
-
-1. Open Arduino IDE and go to **Tools → Manage Libraries**;
-2. Search for `nulllab_motor_driver` and install it;
-3. Select an ESP32 board; install the ESP32 Arduino core if prompted;
-4. Include `"nulllab_motor_driver.h"` in your sketch to use it.
-
-This library has no external dependencies; only the ESP32 Arduino core is required.
+Clone this repository into the `libraries` directory of Arduino, then restart the Arduino IDE .
 
 ## Example
 

@@ -43,12 +43,9 @@
 
 ## 安装
 
-通过 Arduino 库管理器安装：
-
-1. 打开 Arduino IDE，依次进入 **工具 → 管理库**（Tools → Manage Libraries）；
-2. 搜索 `nulllab_motor_driver` 并安装；
-3. 选择 ESP32 开发板，如提示则安装 ESP32 Arduino 内核；
-4. 在工程中 `#include "nulllab_motor_driver.h"` 即可使用。
+1. 将本仓库克隆到Arduino的 `libraries` 目录下，然后重启 Arduino IDE ；
+2. 选择ESP32开发板，如提示则安装ESP32 Arduino 内核；
+3. 在工程中 `#include "nulllab_motor_driver.h"` 即可使用。
 
 本库无外部依赖，仅需 ESP32 Arduino 内核。
 
