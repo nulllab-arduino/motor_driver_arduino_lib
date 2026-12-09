@@ -1,15 +1,15 @@
 /**
  * @~Chinese
- * @file ab_motor.ino
+ * @file driver_dc_motor.ino
  * @brief 示例：PWM驱动直流电机正反转
- * @example ab_motor.ino
+ * @example driver_dc_motor.ino
  * PWM驱动直流电机正反转
  */
 /**
  * @~English
- * @file ab_motor.ino
+ * @file driver_dc_motor.ino
  * @brief Example: Use PWM to drive the DC motor to rotate forward and backward.
- * @example ab_motor.ino
+ * @example driver_dc_motor.ino
  * Use PWM to drive the DC motor to rotate forward and backward.
  */
 
@@ -92,7 +92,7 @@ void loop() {
   delay(1000);
 
   g_motor_0.RunPwmDuty(-1023);
-  g_motor_1.RunPwmDuty(-1023);
+  g_motor_1.RunPwmDuty(1023);
   g_motor_2.RunPwmDuty(-1023);
   g_motor_3.RunPwmDuty(-1023);
   printf("backward\n");

@@ -43,15 +43,18 @@
 
 ## 安装
 
-1. 将本仓库克隆到Arduino的 `libraries` 目录下，然后重启 Arduino IDE ；
-2. 选择ESP32开发板，如提示则安装ESP32 Arduino 内核；
-3. 在工程中 `#include "nulllab_motor_driver.h"` 即可使用。
+通过 Arduino 库管理器安装：
+
+1. 打开 Arduino IDE，依次进入 **工具 → 管理库**（Tools → Manage Libraries）；
+2. 搜索 `nulllab_motor_driver` 并安装；
+3. 选择 ESP32 开发板，如提示则安装 ESP32 Arduino 内核；
+4. 在工程中 `#include "nulllab_motor_driver.h"` 即可使用。
 
 本库无外部依赖，仅需 ESP32 Arduino 内核。
 
 ## 示例
 
-`examples/ab_motor/ab_motor.ino` 驱动四个电机交替正反转，建议从这里入手。可在 Arduino IDE 中通过 **文件 → 示例 → nulllab_motor_driver → ab_motor** 打开，或直接查看源码：[examples/ab_motor/ab_motor.ino](examples/ab_motor/ab_motor.ino)。
+`examples/driver_dc_motor/driver_dc_motor.ino` 驱动四个电机交替正反转，建议从这里入手。可在 Arduino IDE 中通过 **文件 → 示例 → nulllab_motor_driver → driver_dc_motor** 打开，或直接查看源码：[examples/driver_dc_motor/driver_dc_motor.ino](examples/driver_dc_motor/driver_dc_motor.ino)。
 
 ### 工作流程
 
@@ -95,8 +98,7 @@ PWM 频率为 75 kHz、分辨率 10 位，占空比取值 -1023 ~ 1023。正值�
 | 方法 | 说明 |
 | :--- | :--- |
 | `Motor(positive_pin, negative_pin)` | 构造函数，参数见上表 |
-| `bool Init()` | 初始化 MCPWM，成功返回 `true` |
-| `bool DelInit()` | 释放资源，之后可再次 `Init()` |
+| `bool Init()` | 初始化 MCPWM |
 | `void RunPwmDuty(int16_t duty)` | 设置占空比：-1023 ~ 1023，正数为正转 |
 | `int16_t PwmDuty() const` | 获取当前占空比 |
 | `void Stop()` | 占空比置 0（滑行停止，非主动制动） |
@@ -116,9 +118,6 @@ PWM 频率为 75 kHz、分辨率 10 位，占空比取值 -1023 ~ 1023。正值�
 
 **Q：调用 `Stop()` 后电机还在慢慢转？**
 `Stop()` 是滑行停止（两路输出 0），电机靠惯性减速，属于正常现象；若需主动制动，需另加 H 桥短路制动逻辑。
-
-**Q：第 5 个电机 `Init()` 返回 `false`？**
-本库最多管理 4 个电机通道，超出后无法分配资源。
 
 **Q：编译报 MCPWM / `driver/mcpwm_prelude.h` 相关错误？**
 本库需要 ESP32 Arduino 内核，请选择 ESP32 系列开发板；2.0.x 与 3.x 使用不同的 MCPWM API，库已自动适配。

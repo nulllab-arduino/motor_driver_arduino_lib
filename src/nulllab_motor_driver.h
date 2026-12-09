@@ -93,9 +93,6 @@ class Motor {
 
   ~Motor();
 
-  Motor(const Motor&) = delete;
-  Motor& operator=(const Motor&) = delete;
-
   /**
    * @~Chinese
    * @brief 初始化。
@@ -105,16 +102,6 @@ class Motor {
    * @brief Initialize.
    */
   bool Init();
-
-  /**
-   * @~Chinese
-   * @brief 释放资源。
-   */
-  /**
-   * @~English
-   * @brief Delete Initialize.
-   */
-  bool DelInit();
 
   /**
    * @~Chinese
@@ -158,8 +145,6 @@ class Motor {
   const uint8_t negative_pin_ = 0xFF;
   int16_t pwm_duty_ = 0;
   int32_t idx_ = -1;
-
-  void Release();
 
 #if EM_MCPWM_USE_NEW_API
 

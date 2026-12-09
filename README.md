@@ -43,11 +43,16 @@ Multiple motors can be used at the same time, each with its own GPIO pair. The c
 
 ## Installation
 
-Clone this repository into the `libraries` directory of Arduino, then restart the Arduino IDE .
+Install via the Arduino Library Manager:
+
+1. Open Arduino IDE and go to **Tools → Manage Libraries**;
+2. Search for `nulllab_motor_driver` and install it;
+3. Select an ESP32 board; install the ESP32 Arduino core if prompted;
+4. Include `"nulllab_motor_driver.h"` in your sketch to use it.
 
 ## Example
 
-`examples/ab_motor/ab_motor.ino` drives four motors alternating forward and reverse — a good place to start. Open it in Arduino IDE via **File → Examples → nulllab_motor_driver → ab_motor**, or view the source directly: [examples/ab_motor/ab_motor.ino](examples/ab_motor/ab_motor.ino).
+`examples/driver_dc_motor/driver_dc_motor.ino` drives four motors alternating forward and reverse — a good place to start. Open it in Arduino IDE via **File → Examples → nulllab_motor_driver → driver_dc_motor**, or view the source directly: [examples/driver_dc_motor/driver_dc_motor.ino](examples/driver_dc_motor/driver_dc_motor.ino).
 
 ### Workflow
 
@@ -91,8 +96,7 @@ The PWM frequency is 75 kHz with 10-bit resolution, and the duty cycle ranges fr
 | Method                             | Description                                          |
 | ---------------------------------- | ---------------------------------------------------- |
 | `Motor(positive_pin, negative_pin)`| Constructor; see the table above                     |
-| `bool Init()`                      | Initialize MCPWM; returns `true` on success          |
-| `bool DelInit()`                   | Release resources; `Init()` can be called again      |
+| `bool Init()`                      | Initialize MCPWM;                                    |
 | `void RunPwmDuty(int16_t duty)`    | Set duty cycle: -1023 to 1023, positive = forward    |
 | `int16_t PwmDuty() const`          | Get the current duty cycle                           |
 | `void Stop()`                      | Set duty to 0 (coast stop, not active braking)       |
@@ -112,9 +116,6 @@ Make sure the `RunPwmDuty()` argument is within -1023 to 1023 and the motor has 
 
 **Q: The motor still slowly spins after calling `Stop()`?**
 `Stop()` is a coast stop (both outputs 0), so the motor slows down by inertia — this is normal. For active braking, add H-bridge short-circuit braking logic.
-
-**Q: The 5th motor's `Init()` returns `false`?**
-This library manages at most 4 motor channels; beyond that no resources can be allocated.
 
 **Q: Compile errors about MCPWM / `driver/mcpwm_prelude.h`?**
 This library requires the ESP32 Arduino core — select an ESP32 series board. 2.0.x and 3.x use different MCPWM APIs, which the library adapts to automatically.

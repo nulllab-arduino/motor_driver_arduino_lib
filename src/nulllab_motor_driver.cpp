@@ -28,13 +28,12 @@ Motor::Motor(const uint8_t positive_pin, const uint8_t negative_pin)
 }
 
 Motor::~Motor() {
-  Release();
-}
+  RunPwmDuty(0);
 
-void Motor::Release() {
 #if EM_MCPWM_USE_NEW_API
   if (timer_ != NULL) {
     mcpwm_timer_start_stop(timer_, MCPWM_TIMER_STOP_EMPTY);
+    mcpwm_timer_disable(timer_);
   }
 
   if (gen_pos_ != NULL) {
@@ -100,79 +99,37 @@ bool Motor::Init() {
   timer_config.resolution_hz = kPwmResolutionHz;
   timer_config.period_ticks = kPwmResolutionHz / kPwmFrequency;
   timer_config.count_mode = MCPWM_TIMER_COUNT_MODE_UP;
-  if (mcpwm_new_timer(&timer_config, &timer_) != ESP_OK) {
-    Release();
-    return false;
-  }
+  ESP_ERROR_CHECK(mcpwm_new_timer(&timer_config, &timer_));
 
   mcpwm_operator_config_t oper_config = {};
   oper_config.group_id = group;
-  if (mcpwm_new_operator(&oper_config, &oper_) != ESP_OK) {
-    Release();
-    return false;
-  }
-  if (mcpwm_operator_connect_timer(oper_, timer_) != ESP_OK) {
-    Release();
-    return false;
-  }
+  ESP_ERROR_CHECK(mcpwm_new_operator(&oper_config, &oper_));
+  ESP_ERROR_CHECK(mcpwm_operator_connect_timer(oper_, timer_));
 
   mcpwm_comparator_config_t cmp_config = {};
   cmp_config.flags.update_cmp_on_tez = true;
-  if (mcpwm_new_comparator(oper_, &cmp_config, &cmp_pos_) != ESP_OK) {
-    Release();
-    return false;
-  }
-  if (mcpwm_new_comparator(oper_, &cmp_config, &cmp_neg_) != ESP_OK) {
-    Release();
-    return false;
-  }
+  ESP_ERROR_CHECK(mcpwm_new_comparator(oper_, &cmp_config, &cmp_pos_));
+  ESP_ERROR_CHECK(mcpwm_new_comparator(oper_, &cmp_config, &cmp_neg_));
 
   mcpwm_generator_config_t gen_pos_config = {};
   gen_pos_config.gen_gpio_num = positive_pin_;
-  if (mcpwm_new_generator(oper_, &gen_pos_config, &gen_pos_) != ESP_OK) {
-    Release();
-    return false;
-  }
+  ESP_ERROR_CHECK(mcpwm_new_generator(oper_, &gen_pos_config, &gen_pos_));
 
   mcpwm_generator_config_t gen_neg_config = {};
   gen_neg_config.gen_gpio_num = negative_pin_;
-  if (mcpwm_new_generator(oper_, &gen_neg_config, &gen_neg_) != ESP_OK) {
-    Release();
-    return false;
-  }
+  ESP_ERROR_CHECK(mcpwm_new_generator(oper_, &gen_neg_config, &gen_neg_));
 
-  if (mcpwm_generator_set_action_on_timer_event(
-          gen_pos_, MCPWM_GEN_TIMER_EVENT_ACTION(MCPWM_TIMER_DIRECTION_UP, MCPWM_TIMER_EVENT_EMPTY, MCPWM_GEN_ACTION_HIGH)) !=
-      ESP_OK) {
-    Release();
-    return false;
-  }
-  if (mcpwm_generator_set_action_on_compare_event(
-          gen_pos_, MCPWM_GEN_COMPARE_EVENT_ACTION(MCPWM_TIMER_DIRECTION_UP, cmp_pos_, MCPWM_GEN_ACTION_LOW)) != ESP_OK) {
-    Release();
-    return false;
-  }
-  if (mcpwm_generator_set_action_on_timer_event(
-          gen_neg_, MCPWM_GEN_TIMER_EVENT_ACTION(MCPWM_TIMER_DIRECTION_UP, MCPWM_TIMER_EVENT_EMPTY, MCPWM_GEN_ACTION_HIGH)) !=
-      ESP_OK) {
-    Release();
-    return false;
-  }
-  if (mcpwm_generator_set_action_on_compare_event(
-          gen_neg_, MCPWM_GEN_COMPARE_EVENT_ACTION(MCPWM_TIMER_DIRECTION_UP, cmp_neg_, MCPWM_GEN_ACTION_LOW)) != ESP_OK) {
-    Release();
-    return false;
-  }
+  ESP_ERROR_CHECK(mcpwm_generator_set_action_on_timer_event(
+      gen_pos_, MCPWM_GEN_TIMER_EVENT_ACTION(MCPWM_TIMER_DIRECTION_UP, MCPWM_TIMER_EVENT_EMPTY, MCPWM_GEN_ACTION_HIGH)));
+  ESP_ERROR_CHECK(mcpwm_generator_set_action_on_compare_event(
+      gen_pos_, MCPWM_GEN_COMPARE_EVENT_ACTION(MCPWM_TIMER_DIRECTION_UP, cmp_pos_, MCPWM_GEN_ACTION_LOW)));
+  ESP_ERROR_CHECK(mcpwm_generator_set_action_on_timer_event(
+      gen_neg_, MCPWM_GEN_TIMER_EVENT_ACTION(MCPWM_TIMER_DIRECTION_UP, MCPWM_TIMER_EVENT_EMPTY, MCPWM_GEN_ACTION_HIGH)));
+  ESP_ERROR_CHECK(mcpwm_generator_set_action_on_compare_event(
+      gen_neg_, MCPWM_GEN_COMPARE_EVENT_ACTION(MCPWM_TIMER_DIRECTION_UP, cmp_neg_, MCPWM_GEN_ACTION_LOW)));
+  ESP_ERROR_CHECK(mcpwm_timer_enable(timer_));
 
-  if (mcpwm_timer_enable(timer_) != ESP_OK) {
-    Release();
-    return false;
-  }
-
-  if (mcpwm_timer_start_stop(timer_, MCPWM_TIMER_START_NO_STOP) != ESP_OK) {
-    Release();
-    return false;
-  }
+  ESP_ERROR_CHECK(mcpwm_timer_start_stop(timer_, MCPWM_TIMER_START_NO_STOP));
 
 #else
   static const mcpwm_unit_t kUnits[] = {MCPWM_UNIT_0, MCPWM_UNIT_1};
@@ -183,14 +140,8 @@ bool Motor::Init() {
   const uint32_t slot = idx % 2;
   unit_ = kUnits[group];
   timer_ = kTimers[slot];
-  if (mcpwm_gpio_init(unit_, kIoPos[slot], positive_pin_) != ESP_OK) {
-    Release();
-    return false;
-  }
-  if (mcpwm_gpio_init(unit_, kIoNeg[slot], negative_pin_) != ESP_OK) {
-    Release();
-    return false;
-  }
+  ESP_ERROR_CHECK(mcpwm_gpio_init(unit_, kIoPos[slot], positive_pin_));
+  ESP_ERROR_CHECK(mcpwm_gpio_init(unit_, kIoNeg[slot], negative_pin_));
 
   mcpwm_config_t timer_config = {};
   timer_config.frequency = kPwmFrequency;
@@ -198,32 +149,17 @@ bool Motor::Init() {
   timer_config.cmpr_b = 0;
   timer_config.counter_mode = MCPWM_UP_COUNTER;
   timer_config.duty_mode = MCPWM_DUTY_MODE_0;
-  if (mcpwm_init(unit_, timer_, &timer_config) != ESP_OK) {
-    Release();
-    return false;
-  }
+  ESP_ERROR_CHECK(mcpwm_init(unit_, timer_, &timer_config));
 
-  if (mcpwm_start(unit_, timer_) != ESP_OK) {
-    Release();
-    return false;
-  }
+  ESP_ERROR_CHECK(mcpwm_start(unit_, timer_));
 #endif
   RunPwmDuty(0);
   return true;
 }
 
-bool Motor::DelInit() {
-  if (idx_ < 0) {
-    return false;
-  }
-  RunPwmDuty(0);
-  Release();
-  return true;
-}
-
 #if EM_MCPWM_USE_NEW_API
 void Motor::ApplyPwm(const uint32_t ticks_pos, const uint32_t ticks_neg) {
-  if (timer_ == nullptr) {
+  if (timer_ == nullptr || cmp_pos_ == nullptr || cmp_neg_ == nullptr) {
     return;
   }
   mcpwm_comparator_set_compare_value(cmp_pos_, ticks_pos);
